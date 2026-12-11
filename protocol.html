@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,336 +5,1006 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PROTOCOL // BLACKOUT</title>
 <style>
-*{box-sizing:border-box}
-:root{
---bg:#050910;--panel:#0b1420;--line:#1b3548;
---cyan:#00e5ff;--red:#ff365e;--green:#55ff9c;
---muted:#718b9b;--white:#e4f5fa
-}
-body{
-margin:0;height:100dvh;overflow:hidden;background:radial-gradient(circle at top,#102535,#050910 65%);
-color:var(--white);font-family:Consolas,monospace
-}
-header{
-height:65px;display:flex;align-items:center;justify-content:center;
-flex-direction:column;border-bottom:1px solid var(--line)
-}
-h1{
-font-family:Arial,sans-serif;font-size:clamp(19px,3vw,30px);
-letter-spacing:5px;color:var(--cyan);margin:0;
-text-shadow:0 0 15px #00e5ff66
-}
-header small{font-size:9px;letter-spacing:3px;color:var(--muted);margin-top:5px}
-main{
-height:calc(100dvh - 65px);max-width:1200px;margin:auto;padding:12px;
-display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;
-}
-.panel{
-background:linear-gradient(145deg,#0d1925,#080e17);
-border:1px solid var(--line);border-radius:7px;padding:12px;
-min-width:0
-}
-.heading{
-font-size:10px;color:var(--cyan);letter-spacing:2px;margin-bottom:9px
-}
-.player{
-background:#070d15;border:1px solid var(--line);
-border-radius:5px;padding:9px 14px
-}
-.meta{font-size:10px;color:var(--muted)}
-.nodes{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
-.node{
-background:#091923;border:1px solid #244252;border-radius:5px;
-min-height:90px;padding:10px 3px;text-align:center;
-display:flex;flex-direction:column;justify-content:space-around
-}
-.node .value{font-size:clamp(20px,3vw,29px);color:var(--cyan);font-weight:bold}
-.node .label{font-size:9px;color:var(--muted)}
-.node .owner{font-size:9px}
-.node.won0{background:#00232b;border-color:var(--cyan)}
-.node.won1{background:#280b16;border-color:var(--red)}
-.node.tie{background:#20242a;border-color:#777}
-.node.current{box-shadow:0 0 12px #00e5ff55;border-color:var(--cyan)}
-.middle{
-display:grid;grid-template-columns:1fr 1.15fr;gap:10px;min-height:0
-}
-.control{display:flex;flex-direction:column;justify-content:center;text-align:center}
-#turnTitle{font-size:clamp(14px,2vw,20px);margin:5px}
-#turnDesc{font-size:11px;color:var(--muted);line-height:1.6}
-input{
-width:110px;padding:9px;background:#050a10;border:1px solid #285064;
-color:var(--cyan);font-size:24px;text-align:center;border-radius:4px
-}
-button,.next{
-display:inline-block;cursor:pointer;padding:11px 17px;
-border:1px solid var(--cyan);background:#06212b;color:var(--cyan);
-font-family:inherit;font-weight:bold;font-size:10px;letter-spacing:1px;
-border-radius:4px;text-decoration:none;margin:5px
-}
-button:hover,.next:hover{background:var(--cyan);color:#001016}
-button.redbtn{border-color:var(--red);color:var(--red);background:#260b15}
-button.redbtn:hover{background:var(--red);color:white}
-button:disabled{opacity:.35;cursor:not-allowed}
-#handoff{display:none;padding:12px}
-#handoff h2{font-size:16px;color:var(--green)}
-#result{font-size:11px;line-height:1.7;margin-top:7px}
-.log{overflow:auto;max-height:85px;font-size:10px;color:var(--muted);line-height:1.7}
-.footer{
-display:flex;align-items:center;justify-content:space-between;gap:8px;
-flex-wrap:wrap
-}
-.footer .note{font-size:9px;color:var(--muted)}
-#bidArea{margin-top:8px}
-#bidArea .small{font-size:9px;color:var(--muted)}
-#handoff p{font-size:11px;color:var(--muted)}
-.winner{font-size:20px;color:var(--green);font-weight:bold}
-@media(max-width:650px){
-header{height:55px}
-h1{font-size:19px;letter-spacing:3px}
-header small{font-size:8px}
-main{
-height:calc(100dvh - 55px);padding:7px;gap:7px;
-grid-template-rows:auto auto minmax(0,1fr) auto
-}
-.panel{padding:8px}
-.players{gap:5px}
-.player{padding:7px}
-.pname{font-size:9px}
-.energy{font-size:20px}
-.meta{font-size:8px}
-.nodes{gap:3px}
-.node{min-height:72px;padding:5px 1px}
-.node .value{font-size:20px}
-.node .label,.node .owner{font-size:7px}
-.middle{grid-template-columns:1fr;grid-template-rows:1fr 1fr;gap:6px}
-.control{padding:5px}
-#turnDesc{margin:4px}
-.log{max-height:48px}
-.footer{justify-content:center}
-.footer .note{display:none}
-}
-@media(max-height:650px) and (min-width:651px){
-header{height:50px}
-main{height:calc(100dvh - 50px);gap:6px;padding:7px}
-.node{min-height:65px;padding:5px}
-.panel{padding:8px}
-}
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#04080f;
+    --panel:#0a1320;
+    --panel-alt:#070e18;
+    --line:#193246;
+    --line-bright:#28516e;
+    --cyan:#00e5ff;
+    --cyan-dim:#00e5ff33;
+    --red:#ff365e;
+    --red-dim:#ff365e33;
+    --amber:#ffb703;
+    --amber-dim:#ffb70333;
+    --green:#55ff9c;
+    --muted:#6d8899;
+    --white:#e4f5fa;
+  }
+
+  body{
+    height:100dvh;
+    overflow:hidden;
+    background:
+      radial-gradient(circle at 50% 0%,#0f2336 0%,#04080f 65%),
+      repeating-linear-gradient(0deg,transparent,transparent 2px,#00e5ff05 3px);
+    color:var(--white);
+    font-family:'Consolas','Courier New',monospace;
+    display:flex;
+    flex-direction:column;
+    user-select:none;
+  }
+
+  /* Header */
+  header{
+    height:54px;
+    flex-shrink:0;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 18px;
+    border-bottom:1px solid var(--line);
+    background:#050a12cc;
+    backdrop-filter:blur(6px);
+  }
+  .brand{display:flex;flex-direction:column}
+  h1{
+    font-family:Arial,Helvetica,sans-serif;
+    font-size:clamp(16px,2.4vw,24px);
+    letter-spacing:4px;
+    color:var(--cyan);
+    text-shadow:0 0 14px #00e5ff55;
+  }
+  header small{
+    font-size:9px;
+    letter-spacing:2.5px;
+    color:var(--muted);
+    margin-top:2px;
+  }
+  .status-pill{
+    font-size:10px;
+    letter-spacing:1.5px;
+    padding:5px 10px;
+    border-radius:4px;
+    border:1px solid var(--amber);
+    color:var(--amber);
+    background:var(--amber-dim);
+    font-weight:bold;
+  }
+
+  /* Main Grid */
+  main{
+    flex:1;
+    min-height:0;
+    max-width:1220px;
+    width:100%;
+    margin:0 auto;
+    padding:10px;
+    display:grid;
+    grid-template-rows:auto auto minmax(0,1fr) auto;
+    gap:9px;
+  }
+
+  .panel{
+    background:linear-gradient(155deg,#0c1724,#070d16);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:10px 12px;
+    min-width:0;
+    box-shadow:0 4px 20px #00000055;
+  }
+
+  .heading{
+    font-size:10px;
+    color:var(--cyan);
+    letter-spacing:2px;
+    margin-bottom:7px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+
+  /* Top Faction HUD */
+  .hud-grid{
+    display:grid;
+    grid-template-columns:1fr auto 1fr;
+    gap:10px;
+    align-items:stretch;
+  }
+  .faction-card{
+    background:var(--panel-alt);
+    border:1px solid var(--line);
+    border-radius:5px;
+    padding:8px 12px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    gap:6px;
+    transition:border-color .25s,box-shadow .25s;
+  }
+  .faction-card.active-p0{border-color:var(--cyan);box-shadow:0 0 14px var(--cyan-dim)}
+  .faction-card.active-p1{border-color:var(--red);box-shadow:0 0 14px var(--red-dim)}
+
+  .f-top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .f-name{font-size:11px;font-weight:bold;letter-spacing:1.5px}
+  .p0-text{color:var(--cyan)}
+  .p1-text{color:var(--red)}
+  .f-score{font-size:12px;font-weight:bold;color:var(--white)}
+  .f-score span{color:var(--amber)}
+
+  /* Segmented Smash Progress Bar (13 segments) */
+  .smash-bar{
+    display:grid;
+    grid-template-columns:repeat(13,1fr);
+    gap:3px;
+    height:7px;
+  }
+  .seg{
+    background:#10202e;
+    border-radius:1px;
+    transition:background .25s,box-shadow .25s;
+  }
+  .seg.filled-p0{background:var(--cyan);box-shadow:0 0 6px var(--cyan)}
+  .seg.filled-p1{background:var(--red);box-shadow:0 0 6px var(--red)}
+
+  .f-energy{
+    font-size:10px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding-top:3px;
+    border-top:1px dashed #172e40;
+  }
+  .classified-tag{
+    color:#5d7687;
+    letter-spacing:1px;
+    font-style:italic;
+  }
+
+  .pot-center{
+    background:#09131e;
+    border:1px solid var(--line-bright);
+    border-radius:5px;
+    padding:8px 14px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    min-width:155px;
+  }
+  .pot-center.has-carry{
+    border-color:var(--amber);
+    box-shadow:0 0 15px var(--amber-dim);
+  }
+  .pot-label{font-size:9px;color:var(--muted);letter-spacing:1.5px}
+  .pot-total{font-size:24px;font-weight:bold;color:var(--amber);line-height:1.15}
+  .pot-sub{font-size:9px;color:var(--white);margin-top:2px}
+
+  /* 7 Sectors Grid */
+  .nodes{
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    gap:7px;
+  }
+  .node{
+    background:#08141f;
+    border:1px solid #1e3b4d;
+    border-radius:5px;
+    min-height:88px;
+    padding:6px 4px;
+    text-align:center;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    position:relative;
+    transition:all .25s;
+  }
+  .node .label{font-size:9px;color:var(--muted);letter-spacing:1px}
+  .node .value{font-size:clamp(18px,2.4vw,24px);color:var(--cyan);font-weight:bold}
+  .node .cap-tag{
+    font-size:8px;
+    color:var(--muted);
+    letter-spacing:0.6px;
+  }
+  .node .carry-badge{
+    font-size:8px;
+    color:#050910;
+    background:var(--amber);
+    font-weight:bold;
+    border-radius:3px;
+    padding:1px 4px;
+    margin:0 auto;
+  }
+  .node .owner{font-size:8px;letter-spacing:.5px;font-weight:bold}
+  .node.won0{background:#032029;border-color:var(--cyan)}
+  .node.won0 .owner{color:var(--cyan)}
+  .node.won1{background:#260914;border-color:var(--red)}
+  .node.won1 .owner{color:var(--red)}
+  .node.tie{background:#1c1910;border-color:var(--amber)}
+  .node.tie .owner{color:var(--amber)}
+  .node.current{
+    box-shadow:0 0 14px #00e5ff44;
+    border-color:var(--cyan);
+    transform:translateY(-2px);
+  }
+  .node.current.carry-active{
+    border-color:var(--amber);
+    box-shadow:0 0 16px var(--amber-dim);
+  }
+
+  /* Middle Section */
+  .middle{
+    display:grid;
+    grid-template-columns:1.25fr 0.95fr;
+    gap:10px;
+    min-height:0;
+  }
+
+  .control{
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    position:relative;
+  }
+  #round{font-size:10px;color:var(--amber);letter-spacing:2px;font-weight:bold}
+  #turnTitle{font-size:clamp(15px,2.2vw,21px);margin:4px 0;font-weight:bold;letter-spacing:1px}
+  #turnDesc{font-size:11px;color:var(--muted);line-height:1.45;max-width:460px}
+
+  /* Quick Bid Selector */
+  #bidArea{width:100%;max-width:500px;margin-top:8px}
+  .bid-pad{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(32px,1fr));
+    gap:4px;
+    margin:8px 0;
+  }
+  .bid-btn{
+    padding:8px 0;
+    margin:0;
+    font-size:13px;
+    font-weight:bold;
+    border:1px solid var(--line-bright);
+    background:#071522;
+    color:var(--white);
+    border-radius:4px;
+    cursor:pointer;
+    transition:all .15s;
+  }
+  .bid-btn:hover{
+    border-color:var(--cyan);
+    color:var(--cyan);
+  }
+  .bid-btn.selected{
+    background:var(--cyan);
+    color:#031017;
+    border-color:var(--cyan);
+    box-shadow:0 0 10px var(--cyan-dim);
+  }
+  .bid-btn.p1-mode.selected{
+    background:var(--red);
+    color:#fff;
+    border-color:var(--red);
+    box-shadow:0 0 10px var(--red-dim);
+  }
+
+  .blind-meter{
+    display:flex;
+    justify-content:space-around;
+    background:#060d15;
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:6px 10px;
+    font-size:10px;
+    color:var(--muted);
+    margin-bottom:8px;
+    letter-spacing:0.8px;
+  }
+  .blind-meter strong{color:var(--amber)}
+
+  /* Privacy Lock Curtain */
+  #handoff{
+    display:none;
+    width:100%;
+    max-width:430px;
+    padding:14px;
+    border:1px dashed var(--amber);
+    background:#0b111a;
+    border-radius:6px;
+    margin-top:6px;
+  }
+  #handoff h2{font-size:15px;color:var(--amber);letter-spacing:2px;margin-bottom:6px}
+  #handoff p{font-size:11px;color:var(--muted);line-height:1.5;margin-bottom:8px}
+
+  #result{
+    width:100%;
+    max-width:440px;
+    font-size:11px;
+    line-height:1.6;
+    margin-top:6px;
+  }
+  .res-box{
+    background:#061019;
+    border:1px solid var(--line-bright);
+    border-radius:5px;
+    padding:10px;
+  }
+
+  button,.next{
+    display:inline-block;
+    cursor:pointer;
+    padding:9px 16px;
+    border:1px solid var(--cyan);
+    background:#06212b;
+    color:var(--cyan);
+    font-family:inherit;
+    font-weight:bold;
+    font-size:10px;
+    letter-spacing:1.2px;
+    border-radius:4px;
+    text-decoration:none;
+    margin:4px;
+    transition:all .15s;
+  }
+  button:hover:not(:disabled),.next:hover{background:var(--cyan);color:#001016}
+  button.redbtn{border-color:var(--red);color:var(--red);background:#260b15}
+  button.redbtn:hover:not(:disabled){background:var(--red);color:#fff}
+  button.amberbtn{border-color:var(--amber);color:var(--amber);background:#241905}
+  button.amberbtn:hover:not(:disabled){background:var(--amber);color:#050910}
+  button:disabled{opacity:.35;cursor:not-allowed}
+
+  /* Right Panel: Log & Rules */
+  .side-panel{
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    min-height:0;
+  }
+  .log-wrap{flex:1;min-height:0;display:flex;flex-direction:column}
+  .log{
+    flex:1;
+    overflow-y:auto;
+    font-size:10px;
+    color:var(--muted);
+    line-height:1.65;
+    padding-right:4px;
+  }
+  .log div{border-bottom:1px solid #0e1d2b;padding:2px 0}
+  .rules-box{
+    margin-top:8px;
+    border-top:1px solid var(--line);
+    padding-top:7px;
+    font-size:9.5px;
+    color:var(--muted);
+    line-height:1.6;
+  }
+  .rules-box b{color:var(--white)}
+
+  /* Footer */
+  .footer{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    padding:7px 12px;
+  }
+  .footer .note{font-size:9px;color:var(--muted);letter-spacing:1px}
+  .winner{font-size:19px;color:var(--green);font-weight:bold;letter-spacing:1.5px;margin-bottom:4px}
+
+  /* Custom Toast Banner */
+  #toast{
+    position:fixed;
+    top:64px;
+    left:50%;
+    transform:translateX(-50%);
+    background:#260b15;
+    border:1px solid var(--red);
+    color:var(--white);
+    padding:8px 16px;
+    border-radius:4px;
+    font-size:11px;
+    z-index:99;
+    display:none;
+    box-shadow:0 4px 20px #000;
+  }
+
+  @media(max-width:740px){
+    header{height:48px;padding:0 10px}
+    header small{display:none}
+    .hud-grid{grid-template-columns:1fr 1fr;gap:6px}
+    .pot-center{grid-column:1 / -1;flex-direction:row;justify-content:space-between;padding:6px 12px}
+    .pot-total{font-size:18px}
+    .nodes{gap:4px}
+    .node{min-height:74px;padding:5px 2px}
+    .middle{grid-template-columns:1fr;grid-template-rows:1.35fr 0.65fr;gap:6px}
+    .bid-btn{padding:6px 0;font-size:11px}
+    .rules-box{display:none}
+    .footer .note{display:none}
+    .footer{justify-content:center}
+  }
 </style>
 </head>
 <body>
 
+<div id="toast"></div>
+
 <header>
-<h1>PROTOCOL // BLACKOUT</h1>
-<small>QUANTUM NETWORK INFILTRATION SYSTEM</small>
+  <div class="brand">
+    <h1>PROTOCOL // BLACKOUT</h1>
+    <small>TOTAL ZERO-KNOWLEDGE TACTICAL INFILTRATION</small>
+  </div>
+  <div class="status-pill" id="smashPill">SMASH TARGET: 13 PTS</div>
 </header>
 
 <main>
+  <!-- Top Score, Smash Progress & Total Fog-of-War HUD -->
+  <section class="panel" style="padding:8px 10px">
+    <div class="hud-grid">
+      <!-- Player 0: Rogue Operative -->
+      <div class="faction-card" id="cardP0">
+        <div class="f-top">
+          <span class="f-name p0-text">◈ ROGUE OPERATIVE</span>
+          <span class="f-score"><span id="scoreP0">0</span> / 13 PTS</span>
+        </div>
+        <div class="smash-bar" id="barP0"></div>
+        <div class="f-energy">
+          <span class="classified-tag">ENERGY RESERVES: [REDACTED]</span>
+          <span class="classified-tag">██ / ██</span>
+        </div>
+      </div>
 
+      <!-- Center Active Pot & Carryover Display -->
+      <div class="pot-center" id="potBox">
+        <div class="pot-label" id="potLabel">SECTOR 01 STAKE</div>
+        <div class="pot-total" id="potTotal">2 PTS</div>
+        <div class="pot-sub" id="potSub">BASE 2 + CARRY 0</div>
+      </div>
 
+      <!-- Player 1: Security Firewall -->
+      <div class="faction-card" id="cardP1">
+        <div class="f-top">
+          <span class="f-name p1-text">◈ SECURITY FIREWALL</span>
+          <span class="f-score"><span id="scoreP1">0</span> / 13 PTS</span>
+        </div>
+        <div class="smash-bar" id="barP1"></div>
+        <div class="f-energy">
+          <span class="classified-tag">ENERGY RESERVES: [REDACTED]</span>
+          <span class="classified-tag">██ / ██</span>
+        </div>
+      </div>
+    </div>
+  </section>
 
-<section class="panel">
-<div class="heading">◈ NETWORK VALUE MAP // 7 SECTORS</div>
-<div class="nodes" id="nodes"></div>
-</section>
+  <!-- 7-Sector Network Map -->
+  <section class="panel" style="padding:8px 10px">
+    <div class="heading">
+      <span>◈ NETWORK VALUE MAP // 7 SECTORS (POOL: 24 PTS)</span>
+      <span id="carryIndicator" style="color:var(--amber)"></span>
+    </div>
+    <div class="nodes" id="nodes"></div>
+  </section>
 
-<section class="middle">
-<div class="panel control">
-<div class="heading">◈ BLIND BIDDING PROTOCOL</div>
-<div class="meta" id="round">ROUND 01 / 07</div>
-<div id="turnTitle">INITIALIZING...</div>
-<div id="turnDesc">Preparing network...</div>
+  <!-- Middle Command Console & Event Log -->
+  <section class="middle">
+    <div class="panel control">
+      <div id="round">SECTOR 01 / 07</div>
+      <div id="turnTitle">INITIALIZING...</div>
+      <div id="turnDesc">Establishing encrypted channel...</div>
 
-<div id="bidArea">
-<input type="number" id="bid" min="0" max="10" value="3">
-<div class="small">MAX BID: 10 ENERGY</div>
-<button onclick="submitBid()" id="submit">CONFIRM SECRET BID</button>
-</div>
+      <!-- Total Blind Bidding Console -->
+      <div id="bidArea">
+        <div class="blind-meter">
+          <span>STARTING POOL: <strong>40</strong></span>
+          <span>RESERVES: <strong style="color:var(--red)">HIDDEN</strong></span>
+          <span>SECTOR MAX: <strong id="sectorMaxDisplay">8</strong></span>
+        </div>
+        <div class="bid-pad" id="bidPad"></div>
+        <button onclick="submitBid()" id="submitBtn">ENCRYPT &amp; LOCK BID (0)</button>
+      </div>
 
-<div id="handoff">
-<h2>◈ TERMINAL LOCKED</h2>
-<p>First allocation encrypted.</p>
-<p>Pass the device to the next player.</p>
-<button onclick="nextPlayer()">NEXT PLAYER</button>
-</div>
-<div id="result"></div>
-</div>
+      <!-- Zero-Knowledge Privacy Lock Curtain -->
+      <div id="handoff">
+        <h2 id="lockTitle">◈ TERMINAL LOCKED</h2>
+        <p id="lockDesc">Allocation encrypted. Pass device to the next operator.</p>
+        <button class="amberbtn" onclick="unlockTurn()" id="unlockBtn">AUTHENTICATE &amp; UNLOCK</button>
+      </div>
 
-<div class="panel">
-<div class="heading">◈ SYSTEM EVENT LOG</div>
-<div class="log" id="log">
-<div>BOOT: NETWORK INITIALIZED.</div>
-<div>SECURITY: DUAL OPERATOR MODE.</div>
-<div>PROTOCOL: BLIND BIDDING ACTIVE.</div>
-</div>
-<div style="margin-top:8px;border-top:1px solid var(--line);padding-top:8px">
-<div class="heading">◈ MISSION RULES</div>
-<div class="meta" style="line-height:1.8">
-10 MAXIMUM BID PER ROUND<br>
-7 SECTORS // VALUES 1-2-3-4-3-2-1<br>
-HIGHEST TOTAL SCORE WINS
-</div>
-</div>
-</div>
-</section>
+      <!-- Resolution / Match End Output -->
+      <div id="result"></div>
+    </div>
 
-<section class="panel footer">
-<div class="note">PROTOCOL BLACKOUT // LOCAL MULTIPLAYER</div>
-<div>
-<button class="redbtn" onclick="restart()">RESTART GAME</button>
-<a class="next" href="blind_auction_grid(1).html">NEXT GAME ➜</a>
-</div>
-</section>
+    <!-- System Event Log & Tactical Rules -->
+    <div class="panel side-panel">
+      <div class="log-wrap">
+        <div class="heading">◈ CLASSIFIED EVENT LOG</div>
+        <div class="log" id="log"></div>
+      </div>
+      <div class="rules-box">
+        <div class="heading" style="margin-bottom:3px">◈ PROTOCOL PARAMETERS</div>
+- <b>40 TOTAL ENERGY</b> | <b>2:1 SECTOR LIMIT RATIO</b> (8–18)<br>
+- <b>13 PTS = INSTANT SMASH WIN</b> (ENDS MATCH IMMEDIATELY)<br>
+- <b>DRAWS ROLL OVER</b> POT TO NEXT SECTOR (FINAL DRAW = SUDDEN DEATH)<br>
+- <b>TOTAL BLINDNESS:</b> REMAINING &amp; SPENT ENERGY HIDDEN FROM ALL
+      </div>
+    </div>
+  </section>
 
+  <!-- Footer Controls -->
+  <section class="panel footer">
+    <div class="note">PROTOCOL // BLACKOUT — TOTAL ZERO-KNOWLEDGE EDITION</div>
+    <div>
+      <button class="redbtn" onclick="restart()">RESTART MATCH</button>
+      <a class="next" href="blind_auction_grid(1).html">NEXT GAME ➜</a>
+    </div>
+  </section>
 </main>
 
 <script>
-const VALUES=[1,2,3,4,3,2,1];
-let energy=[50,50],scores=[0,0];
-let ownership=Array(7).fill(-1);
-let round=0,currentPlayer=0;
-let bids=[null,null],stage="playing";
-let history=[
-"BOOT: NETWORK INITIALIZED.",
-"SECURITY: DUAL OPERATOR MODE.",
-"PROTOCOL: BLIND BIDDING ACTIVE."
+const VALUES = [2, 3, 4, 6, 4, 3, 2]; // Total = 24 points
+const SECTOR_CAPS = [8, 10, 14, 18, 14, 10, 8]; // 2:1 scaled sector limits (sum = 82 vs 40 pool)
+const STARTING_ENERGY = 40; // Scaled ~2:1 from previous economy (82 cap sum / 40 pool ≈ 2.05:1)
+const SUDDEN_DEATH_CAP = 18;
+const SMASH_POINT = 13;
+
+let energy = [STARTING_ENERGY, STARTING_ENERGY];
+let scores = [0, 0];
+let ownership = Array(7).fill(-1); // -1: unclaimed, 0: P0, 1: P1, 2: drawn/carried
+
+let round = 0;
+let carriedPot = 0;
+let currentPlayer = 0;
+let bids = [null, null];
+let selectedBid = 0;
+let stage = "playing"; // "playing" | "handoff" | "resolved" | "finished"
+let isSuddenDeath = false;
+let suddenDeathRound = 0;
+let nextUnlockPlayer = 0;
+
+let history = [
+  "BOOT: TOTAL ZERO-KNOWLEDGE TELEMETRY ACTIVE.",
+  "ECONOMY: 40 ENERGY // 2:1 SCALED SECTOR LIMITS.",
+  "OBJECTIVE: FIRST TO 13 PTS TRIGGERS SMASH WIN."
 ];
 
-function render(){
-
-
-roundLabel();
-nodes.innerHTML=VALUES.map((v,i)=>{
-let o=ownership[i];
-let cls=o===0?"won0":o===1?"won1":o===2?"tie":"";
-if(i===round&&stage!=="finished")cls+=" current";
-let owner=o===0?"OPERATIVE":o===1?"FIREWALL":o===2?"DRAW":"UNCLAIMED";
-return `<div class="node ${cls}">
-<div class="label">SECTOR ${i+1}</div>
-<div class="value">${v}</div>
-<div class="owner">${owner}</div>
-</div>`;
-}).join("");
-
-log.innerHTML=history.map(x=>`<div>${x}</div>`).join("");
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 2800);
 }
 
-function roundLabel(){
-document.getElementById("round").textContent=
-"ROUND "+String(Math.min(round+1,7)).padStart(2,"0")+" / 07";
+function getCurrentSectorCap() {
+  return isSuddenDeath ? SUDDEN_DEATH_CAP : SECTOR_CAPS[round];
 }
 
-function setupTurn(){
-if(round>=7){finish();return}
-stage="playing";
-bidArea.style.display="block";
-handoff.style.display="none";
-result.innerHTML="";
-
-let name=currentPlayer===0?"ROGUE OPERATIVE":"SECURITY FIREWALL";
-turnTitle.textContent=name+" // YOUR TURN";
-turnTitle.style.color=currentPlayer===0?"var(--cyan)":"var(--red)";
-turnDesc.textContent="Sector "+(round+1)+" has value "+VALUES[round]+". Enter your secret bid.";
-
-bid.value=Math.min(3,10,energy[currentPlayer]);
-bid.max=Math.min(10,energy[currentPlayer]);
-bid.disabled=energy[currentPlayer]===0;
-submit.disabled=energy[currentPlayer]===0;
-render();
+function buildSmashBars() {
+  for (let p = 0; p < 2; p++) {
+    const bar = document.getElementById(p === 0 ? "barP0" : "barP1");
+    let html = "";
+    for (let i = 1; i <= SMASH_POINT; i++) {
+      const filled = scores[p] >= i ? (p === 0 ? "filled-p0" : "filled-p1") : "";
+      html += `<div class="seg ${filled}"></div>`;
+    }
+    bar.innerHTML = html;
+  }
 }
 
-function submitBid(){
-if(stage!=="playing")return;
-let amount=Number(bid.value);
-if(!Number.isInteger(amount)||amount<0||amount>10||amount>energy[currentPlayer]){
-alert("INVALID BID. Maximum is 10 and cannot exceed remaining energy.");
-return;
-}
-bids[currentPlayer]=amount;
+function renderHUD() {
+  document.getElementById("scoreP0").textContent = scores[0];
+  document.getElementById("scoreP1").textContent = scores[1];
+  buildSmashBars();
 
-if(currentPlayer===0){
-currentPlayer=1;
-stage="handoff";
-bidArea.style.display="none";
-handoff.style.display="block";
-turnTitle.textContent="ENCRYPTION COMPLETE";
-turnDesc.textContent="First bid secured. Awaiting second operator.";
-render();
-}else resolveRound();
-}
+  const card0 = document.getElementById("cardP0");
+  const card1 = document.getElementById("cardP1");
+  card0.classList.toggle("active-p0", stage === "playing" && currentPlayer === 0);
+  card1.classList.toggle("active-p1", stage === "playing" && currentPlayer === 1);
 
-function nextPlayer(){
-setupTurn();
-}
+  const potBox = document.getElementById("potBox");
+  const potLabel = document.getElementById("potLabel");
+  const potTotal = document.getElementById("potTotal");
+  const potSub = document.getElementById("potSub");
 
-function resolveRound(){
-let a=bids[0],b=bids[1];
-energy[0]-=a;
-energy[1]-=b;
-
-let winner=a>b?0:b>a?1:2;
-ownership[round]=winner;
-if(winner===0)scores[0]+=VALUES[round];
-if(winner===1)scores[1]+=VALUES[round];
-
-let message=winner===0?"OPERATIVE CAPTURED SECTOR":
-winner===1?"FIREWALL DEFENDED SECTOR":"SECTOR TIED";
-
-history.unshift("ROUND "+(round+1)+": "+message+" "+(round+1)+" // VALUE "+VALUES[round]);
-stage="resolved";
-bidArea.style.display="none";
-handoff.style.display="none";
-
-turnTitle.textContent="SECTOR RESOLUTION";
-turnTitle.style.color="var(--green)";
-turnDesc.textContent="Both bids consumed. Enemy allocation remains classified.";
-
-result.innerHTML=`
-<div style="color:var(--green);font-size:15px">${message}</div>
-<div>SECTOR VALUE: ${VALUES[round]}</div>
-<div>SCORE: ${scores[0]} : ${scores[1]}</div>
-<button onclick="continueGame()">NEXT SECTOR ➜</button>
-`;
-render();
+  if (isSuddenDeath) {
+    potBox.classList.add("has-carry");
+    potLabel.textContent = "OVERCLOCK SUDDEN DEATH";
+    potTotal.textContent = carriedPot > 0 ? `${carriedPot} PTS + MATCH` : "WINNER TAKES ALL";
+    potSub.textContent = `MAX LIMIT: ${SUDDEN_DEATH_CAP}`;
+  } else if (round < 7) {
+    const base = VALUES[round];
+    const total = base + carriedPot;
+    potBox.classList.toggle("has-carry", carriedPot > 0);
+    potLabel.textContent = `SECTOR 0${round + 1} STAKE`;
+    potTotal.textContent = `${total} PTS`;
+    potSub.textContent = carriedPot > 0
+      ? `BASE ${base} + CARRIED ${carriedPot}`
+      : `BASE ${base} // MAX BID ${SECTOR_CAPS[round]}`;
+  } else {
+    potBox.classList.remove("has-carry");
+    potLabel.textContent = "NETWORK STATUS";
+    potTotal.textContent = "COMPLETE";
+    potSub.textContent = "SIMULATION ENDED";
+  }
 }
 
-function continueGame(){
-round++;
-bids=[null,null];
-currentPlayer=0;
-setupTurn();
+function renderSectors() {
+  const carryInd = document.getElementById("carryIndicator");
+  carryInd.textContent = carriedPot > 0 ? `⚡ ROLLOVER POT: +${carriedPot} PTS ACTIVE` : "";
+
+  const nodesEl = document.getElementById("nodes");
+  nodesEl.innerHTML = VALUES.map((v, i) => {
+    const o = ownership[i];
+    let cls = o === 0 ? "won0" : o === 1 ? "won1" : o === 2 ? "tie" : "";
+    const isCurrent = (i === round && !isSuddenDeath && stage !== "finished");
+    if (isCurrent) {
+      cls += " current";
+      if (carriedPot > 0) cls += " carry-active";
+    }
+
+    let ownerText = "UNCLAIMED";
+    if (o === 0) ownerText = "OPERATIVE";
+    else if (o === 1) ownerText = "FIREWALL";
+    else if (o === 2) ownerText = "CARRIED ➔";
+
+    let carryBadge = "";
+    if (isCurrent && carriedPot > 0) {
+      carryBadge = `<div class="carry-badge">+${carriedPot} POT</div>`;
+    }
+
+    return `
+      <div class="node ${cls}">
+        <div class="label">SEC 0${i + 1}</div>
+        <div class="value">${v}</div>
+        <div class="cap-tag">MAX: ${SECTOR_CAPS[i]}</div>
+        ${carryBadge}
+        <div class="owner">${ownerText}</div>
+      </div>
+    `;
+  }).join("");
 }
 
-function finish(){
-stage="finished";
-bidArea.style.display="none";
-handoff.style.display="none";
-
-let msg=scores[0]>scores[1]?"ROGUE OPERATIVE WINS":
-scores[1]>scores[0]?"SECURITY FIREWALL WINS":"SYSTEM DEADLOCK // DRAW";
-
-turnTitle.textContent="SIMULATION TERMINATED";
-turnDesc.textContent="All seven sectors resolved.";
-
-result.innerHTML=`
-<div class="winner">${msg}</div>
-<div style="font-size:28px">${scores[0]} : ${scores[1]}</div>
-<div>FINAL NETWORK CONTROL SCORE</div>
-<button onclick="restart()">PLAY AGAIN</button>
-`;
-history.unshift("SYSTEM: SIMULATION COMPLETE.");
-render();
+function renderLog() {
+  const logEl = document.getElementById("log");
+  logEl.innerHTML = history.map(entry => `<div>${entry}</div>`).join("");
 }
 
-function restart(){
-energy=[50,50];
-scores=[0,0];
-ownership=Array(7).fill(-1);
-round=0;
-currentPlayer=0;
-bids=[null,null];
-stage="playing";
-history=["SYSTEM REBOOTED.","BLIND BIDDING ENABLED."];
-setupTurn();
+function renderAll() {
+  renderHUD();
+  renderSectors();
+  renderLog();
+}
+
+function renderBidPad() {
+  const pad = document.getElementById("bidPad");
+  const cap = getCurrentSectorCap();
+  if (selectedBid > cap) selectedBid = cap;
+
+  document.getElementById("sectorMaxDisplay").textContent = cap;
+
+  let html = "";
+  for (let val = 0; val <= cap; val++) {
+    const selected = val === selectedBid ? "selected" : "";
+    const pClass = currentPlayer === 1 ? "p1-mode" : "";
+    html += `<button type="button" class="bid-btn ${pClass} ${selected}" onclick="selectBid(${val})">${val}</button>`;
+  }
+  pad.innerHTML = html;
+
+  const submitBtn = document.getElementById("submitBtn");
+  submitBtn.className = currentPlayer === 1 ? "redbtn" : "";
+  submitBtn.textContent = `ENCRYPT & LOCK BID (${selectedBid})`;
+}
+
+function selectBid(val) {
+  const cap = getCurrentSectorCap();
+  if (val < 0 || val > cap) return;
+  selectedBid = val;
+  renderBidPad();
+}
+
+function triggerPrivacyLock(targetPlayer, headline, subtext) {
+  stage = "handoff";
+  nextUnlockPlayer = targetPlayer;
+  document.getElementById("bidArea").style.display = "none";
+  document.getElementById("result").innerHTML = "";
+  const handoff = document.getElementById("handoff");
+  handoff.style.display = "block";
+
+  const targetName = targetPlayer === 0 ? "ROGUE OPERATIVE" : "SECURITY FIREWALL";
+  document.getElementById("turnTitle").textContent = "TERMINAL PRIVACY LOCK";
+  document.getElementById("turnTitle").style.color = "var(--amber)";
+  document.getElementById("turnDesc").textContent = "Zero-knowledge screen shield active.";
+
+  document.getElementById("lockTitle").textContent = headline;
+  document.getElementById("lockDesc").innerHTML = `${subtext}<br><strong style="color:var(--white)">PASS DEVICE TO: ${targetName}</strong>`;
+  document.getElementById("unlockBtn").textContent = `AUTHENTICATE AS ${targetName}`;
+  renderAll();
+}
+
+function unlockTurn() {
+  currentPlayer = nextUnlockPlayer;
+  setupTurn();
+}
+
+function setupTurn() {
+  if (!isSuddenDeath && round >= 7) {
+    evaluateEndOfSeventhSector();
+    return;
+  }
+
+  stage = "playing";
+  document.getElementById("handoff").style.display = "none";
+  document.getElementById("result").innerHTML = "";
+  document.getElementById("bidArea").style.display = "block";
+
+  const name = currentPlayer === 0 ? "ROGUE OPERATIVE" : "SECURITY FIREWALL";
+  const roundEl = document.getElementById("round");
+  const titleEl = document.getElementById("turnTitle");
+  const descEl = document.getElementById("turnDesc");
+  const cap = getCurrentSectorCap();
+
+  if (isSuddenDeath) {
+    roundEl.textContent = `SUDDEN DEATH // OVERCLOCK #0${suddenDeathRound}`;
+    titleEl.textContent = `${name} // TIE-BREAKER`;
+    descEl.textContent = `Final deadlock! Higher secret allocation (0–${cap}) wins the entire match immediately.`;
+  } else {
+    const totalStake = VALUES[round] + carriedPot;
+    roundEl.textContent = `SECTOR 0${round + 1} / 07 // LIMIT ${cap}`;
+    titleEl.textContent = `${name} // YOUR TURN`;
+    descEl.textContent = carriedPot > 0
+      ? `Sector 0${round + 1} (${VALUES[round]} PTS) + ${carriedPot} Carried = ${totalStake} PTS AT STAKE! (Max: ${cap})`
+      : `Sector 0${round + 1} is worth ${VALUES[round]} PTS. Select secret allocation (0–${cap}).`;
+  }
+
+  titleEl.style.color = currentPlayer === 0 ? "var(--cyan)" : "var(--red)";
+  selectedBid = 0;
+  renderBidPad();
+  renderAll();
+}
+
+function submitBid() {
+  if (stage !== "playing") return;
+  const amount = Number(selectedBid);
+  const cap = getCurrentSectorCap();
+
+  if (!Number.isInteger(amount) || amount < 0 || amount > cap) {
+    showToast(`INVALID ALLOCATION: Sector limit is ${cap}.`);
+    return;
+  }
+
+  if (amount > energy[currentPlayer]) {
+    showToast("INSUFFICIENT HIDDEN ENERGY: Reduce your allocation.");
+    return;
+  }
+
+  bids[currentPlayer] = amount;
+
+  if (currentPlayer === 0) {
+    triggerPrivacyLock(
+      1,
+      "◈ OPERATIVE BID ENCRYPTED",
+      "Player 1 allocation sealed in zero-knowledge vault."
+    );
+  } else {
+    resolveRound();
+  }
+}
+
+function resolveRound() {
+  const b0 = bids[0];
+  const b1 = bids[1];
+  energy[0] -= b0;
+  energy[1] -= b1;
+
+  stage = "resolved";
+  document.getElementById("bidArea").style.display = "none";
+  document.getElementById("handoff").style.display = "none";
+
+  // Sudden-Death Tie-Breaker Resolution
+  if (isSuddenDeath) {
+    if (b0 > b1) {
+      scores[0] += carriedPot;
+      history.unshift(`SUDDEN DEATH #${suddenDeathRound}: OPERATIVE WINS DECIDER!`);
+      finishMatch(0, "SUDDEN-DEATH OVERCLOCK VICTORY");
+      return;
+    } else if (b1 > b0) {
+      scores[1] += carriedPot;
+      history.unshift(`SUDDEN DEATH #${suddenDeathRound}: FIREWALL WINS DECIDER!`);
+      finishMatch(1, "SUDDEN-DEATH OVERCLOCK VICTORY");
+      return;
+    } else {
+      history.unshift(`SUDDEN DEATH #${suddenDeathRound}: DEADLOCKED AGAIN!`);
+      if (energy[0] === 0 && energy[1] === 0) {
+        document.getElementById("turnTitle").textContent = "TOTAL ENERGY EXHAUSTION";
+        document.getElementById("turnTitle").style.color = "var(--amber)";
+        document.getElementById("turnDesc").textContent = "Neither faction has remaining energy reserves.";
+        document.getElementById("result").innerHTML = `
+          <div class="res-box">
+            <div style="color:var(--amber);font-weight:bold;margin-bottom:6px">QUANTUM OVERRIDE REQUIRED</div>
+            <div>Both operators depleted 100% of their hidden energy reserves.</div>
+            <button class="amberbtn" onclick="quantumCoinFlip()">EXECUTE QUANTUM TIE-BREAKER</button>
+          </div>
+        `;
+        renderAll();
+        return;
+      }
+      suddenDeathRound++;
+      bids = [null, null];
+      document.getElementById("turnTitle").textContent = "SUDDEN DEATH TIED";
+      document.getElementById("turnTitle").style.color = "var(--amber)";
+      document.getElementById("turnDesc").textContent = "Both bids neutralized. Remaining hidden reserves carry forward.";
+      document.getElementById("result").innerHTML = `
+        <div class="res-box">
+          <div style="color:var(--amber);font-weight:bold">DEADLOCK // REPEAT SUDDEN DEATH</div>
+          <div style="margin:4px 0">Telemetry remains redacted. Prepare for Overclock #0${suddenDeathRound}.</div>
+          <button class="amberbtn" onclick="prepareNextTurnWithPrivacy()">NEXT SUDDEN DEATH ➜</button>
+        </div>
+      `;
+      renderAll();
+      return;
+    }
+  }
+
+  // Standard Sector Resolution (Sectors 1 to 7)
+  const totalAtStake = VALUES[round] + carriedPot;
+  const winner = b0 > b1 ? 0 : b1 > b0 ? 1 : 2;
+  ownership[round] = winner;
+
+  let statusHeadline = "";
+  let detailLine = "";
+
+  if (winner === 0) {
+    scores[0] += totalAtStake;
+    statusHeadline = "ROGUE OPERATIVE CAPTURED SECTOR";
+    detailLine = `CLAIMED +${totalAtStake} PTS${carriedPot > 0 ? ` (INCLUDES +${carriedPot} CARRIED POT)` : ""}`;
+    history.unshift(`SEC 0${round + 1}: OPERATIVE WON +${totalAtStake} PTS (SCORE ${scores[0]}:${scores[1]})`);
+    carriedPot = 0;
+  } else if (winner === 1) {
+    scores[1] += totalAtStake;
+    statusHeadline = "SECURITY FIREWALL DEFENDED SECTOR";
+    detailLine = `CLAIMED +${totalAtStake} PTS${carriedPot > 0 ? ` (INCLUDES +${carriedPot} CARRIED POT)` : ""}`;
+    history.unshift(`SEC 0${round + 1}: FIREWALL WON +${totalAtStake} PTS (SCORE ${scores[0]}:${scores[1]})`);
+    carriedPot = 0;
+  } else {
+    carriedPot = totalAtStake;
+    statusHeadline = "SECTOR DEADLOCK // DRAW";
+    detailLine = `${carriedPot} PTS CARRIED FORWARD TO NEXT SECTOR!`;
+    history.unshift(`SEC 0${round + 1}: DRAW! ${carriedPot} PTS ROLLED OVER.`);
+  }
+
+  // Check Instant Smash Point Victory (13+ Points)
+  if (scores[0] >= SMASH_POINT || scores[1] >= SMASH_POINT) {
+    const smashWinner = scores[0] >= SMASH_POINT ? 0 : 1;
+    history.unshift(`SMASH POINT (${SMASH_POINT} PTS) REACHED! INSTANT VICTORY!`);
+    finishMatch(smashWinner, `SMASH POINT VICTORY (${SMASH_POINT}+ PTS)`);
+    return;
+  }
+
+  document.getElementById("turnTitle").textContent = `SECTOR 0${round + 1} RESOLVED`;
+  document.getElementById("turnTitle").style.color = winner === 0 ? "var(--cyan)" : winner === 1 ? "var(--red)" : "var(--amber)";
+  document.getElementById("turnDesc").textContent = "Energy deducted silently. All telemetry remains classified.";
+
+  const isLastSector = (round === 6);
+  const btnText = isLastSector ? "FINAL EVALUATION ➜" : "PROCEED TO NEXT SECTOR ➜";
+
+  document.getElementById("result").innerHTML = `
+    <div class="res-box">
+      <div style="color:${winner === 0 ? 'var(--cyan)' : winner === 1 ? 'var(--red)' : 'var(--amber)'};font-size:14px;font-weight:bold">
+        ${statusHeadline}
+      </div>
+      <div style="margin:4px 0;color:var(--white)">${detailLine}</div>
+      <div style="color:var(--muted)">PUBLIC SCORE: <strong style="color:var(--cyan)">${scores[0]}</strong> — <strong style="color:var(--red)">${scores[1]}</strong> (TARGET: 13)</div>
+      <button onclick="advanceAfterSector()">${btnText}</button>
+    </div>
+  `;
+  renderAll();
+}
+
+function advanceAfterSector() {
+  round++;
+  bids = [null, null];
+  if (round >= 7) {
+    evaluateEndOfSeventhSector();
+  } else {
+    prepareNextTurnWithPrivacy();
+  }
+}
+
+function prepareNextTurnWithPrivacy() {
+  bids = [null, null];
+  triggerPrivacyLock(
+    0,
+    "◈ PREPARING NEXT SECTOR",
+    "Ensure Security Firewall looks away before Operative unlocks terminal."
+  );
+}
+
+function evaluateEndOfSeventhSector() {
+  if (carriedPot > 0 || scores[0] === scores[1]) {
+    isSuddenDeath = true;
+    suddenDeathRound = 1;
+    history.unshift("ALERT: FINAL SECTOR DEADLOCK — SUDDEN DEATH ACTIVATED!");
+
+    if (energy[0] === 0 && energy[1] === 0) {
+      stage = "resolved";
+      document.getElementById("turnTitle").textContent = "FINAL DEADLOCK // 0 ENERGY";
+      document.getElementById("turnTitle").style.color = "var(--amber)";
+      document.getElementById("turnDesc").textContent = "Unclaimed carryover points remain, and neither faction has energy.";
+      document.getElementById("result").innerHTML = `
+        <div class="res-box">
+          <div style="color:var(--amber);font-weight:bold">SUDDEN DEATH OVERRIDE</div>
+          <div style="margin:5px 0">Neither faction has remaining energy reserves to bid.</div>
+          <button class="amberbtn" onclick="quantumCoinFlip()">EXECUTE QUANTUM TIE-BREAKER</button>
+        </div>
+      `;
+      renderAll();
+      return;
+    }
+
+    triggerPrivacyLock(
+      0,
+      "⚡ SUDDEN-DEATH TIE-BREAKER",
+      `Unclaimed pot (${carriedPot} PTS) / tied score detected! Winner of Sudden Death wins ALL.`
+    );
+    return;
+  }
+
+  const winner = scores[0] > scores[1] ? 0 : 1;
+  finishMatch(winner, "SECTOR MAJORITY CONTROL");
+}
+
+function quantumCoinFlip() {
+  const winner = Math.random() < 0.5 ? 0 : 1;
+  scores[winner] += carriedPot;
+  history.unshift(`QUANTUM OVERRIDE: ${winner === 0 ? "OPERATIVE" : "FIREWALL"} WON TIE-BREAKER!`);
+  finishMatch(winner, "QUANTUM SUDDEN-DEATH OVERRIDE");
+}
+
+function finishMatch(winnerIndex, reason) {
+  stage = "finished";
+  document.getElementById("bidArea").style.display = "none";
+  document.getElementById("handoff").style.display = "none";
+
+  const winnerName = winnerIndex === 0 ? "ROGUE OPERATIVE WINS" : "SECURITY FIREWALL WINS";
+  const winColor = winnerIndex === 0 ? "var(--cyan)" : "var(--red)";
+
+  document.getElementById("round").textContent = "SIMULATION COMPLETE";
+  document.getElementById("turnTitle").textContent = "PROTOCOL TERMINATED";
+  document.getElementById("turnTitle").style.color = "var(--green)";
+  document.getElementById("turnDesc").textContent = reason;
+
+  document.getElementById("result").innerHTML = `
+    <div class="res-box">
+      <div class="winner" style="color:${winColor}">${winnerName}</div>
+      <div style="font-size:20px;font-weight:bold;margin:4px 0">${scores[0]} : ${scores[1]}</div>
+      <div style="color:var(--muted);font-size:10px;margin-bottom:6px">
+        ENERGY TELEMETRY: [PERMANENTLY CLASSIFIED]
+      </div>
+      <button onclick="restart()">INITIALIZE NEW MATCH</button>
+    </div>
+  `;
+  renderAll();
+}
+
+function restart() {
+  energy = [STARTING_ENERGY, STARTING_ENERGY];
+  scores = [0, 0];
+  ownership = Array(7).fill(-1);
+  round = 0;
+  carriedPot = 0;
+  currentPlayer = 0;
+  bids = [null, null];
+  selectedBid = 0;
+  isSuddenDeath = false;
+  suddenDeathRound = 0;
+  history = [
+    "SYSTEM REBOOTED: TOTAL ZERO-KNOWLEDGE ACTIVE.",
+    "ECONOMY: 40 ENERGY // 2:1 SCALED SECTOR LIMITS.",
+    "OBJECTIVE: FIRST TO 13 PTS TRIGGERS SMASH WIN."
+  ];
+  setupTurn();
 }
 
 setupTurn();
